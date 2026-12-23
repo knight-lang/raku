@@ -5,7 +5,7 @@ use Knight::Idempotent;
 unit class Knight::Null does Knight::Value;
 
 #| The sole instance of this class.
-my ::?CLASS \INSTANCE = ::?CLASS.bless; # ::?CLASS.bless;
+my ::?CLASS \INSTANCE = ::?CLASS.bless;
 
 #| Creates a new Null instance.
 method new(--> ::?CLASS) is pure { INSTANCE }
@@ -18,6 +18,9 @@ method Int(--> 0) is pure { }
 
 #| Simply returns `False`.
 method Bool(--> False) is pure { }
+
+#| Simply returns an empty list.
+method List(--> List) is pure { () }
 
 #| Comparison to Null is invalid.
 #|

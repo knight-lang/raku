@@ -16,20 +16,6 @@ method assign(Knight::Value $value, --> Knight::Value) {
 	::('Knight::Identifier').new($.Str).assign: $value
 }
 
-#| Checks to see if `self` is less than `$rhs`.
-#|
-#| This method simply checks to see if `cmp` is `Less`.
-method lth(Knight::Value $rhs, --> Bool) {
-	$.cmp($rhs) === Less
-}
-
-#| Checks to see if `self` is greater than `$rhs`.
-#|
-#| This method simply checks to see if `cmp` is `More`.
-method gth(Knight::Value $rhs, --> Bool) {
-	$.cmp($rhs) === More
-}
-
 #| Executes `self` and returns its result.
 #|
 #| For literals, such as `Number`s and `String`s, this simply returns `self`. For more complex types, such as
@@ -38,7 +24,7 @@ method run(--> Knight::Value) { … }
 
 #| Compares `self` to `$rhs`, returning an `Order` determining if it's less than, greater, or equal to the other.
 #|
-#| This method is only used for the `gth` and `lth` functions; notably not `eql`. As such, it should coerce `$rhs` to
+#| This method is only used for the `<` and `>` functions; notably not `?`. As such, it should coerce `$rhs` to
 #| the proper type.
 method cmp(Knight::Value $rhs, --> Order) { … }
 

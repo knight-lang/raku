@@ -29,7 +29,7 @@ method cmp(Knight::Value $rhs, --> Order) {
 #|
 #| According to the Knight specifications, only values that have the same type and values are equal.
 multi method eql(::?CLASS $rhs, --> Bool) {
-	&eql($!value, T($rhs))
+	&eql($!value, T($rhs)) # TODO: T
 }
 
 #| Converts `self` to a string by converting `$!value` to a `Str`.
@@ -39,7 +39,10 @@ method Str(--> Str) is pure { ~$!value }
 method Bool(--> Bool) is pure { ?$!value }
 
 #| Converts `self` to an integer by converting `$!value` to an `Int`.
-method Int(--> Int) is pure { $!value.Int }
+method Int(--> Int) is pure { +$!value }
+
+#| Converts `self` to an integer by converting `$!value` to an `List`.
+method List(--> List) { !!! }
 
 #| Running a `Idempotent` simply returns `self`.
 method run(--> Knight::Value) is pure { self }

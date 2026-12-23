@@ -31,3 +31,8 @@ method Int(--> Int) {
 	$.run.Int
 }
 
+#| Runs `self` and converts the result to an `List`.
+method List(--> List) {
+	$.run.List
+}
+

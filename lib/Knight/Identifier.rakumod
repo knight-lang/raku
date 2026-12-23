@@ -30,9 +30,9 @@ method run(--> Knight::Value)  {
 #|
 #| Note that `$value` is evaluated.
 method assign(Knight::Value $value, --> Knight::Value) {
-	my $result = $value.run;
+	my $result = $value.run;  # needs to be evaluated so `= a O 3` will have `3` printed.
 
-	%ALL{$!ident} = $result; # needs to be evaluated so `= a O 3` will have `3` printed.
+	%ALL{$!ident} = $result;
 
 	$result
 }

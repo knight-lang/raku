@@ -21,7 +21,7 @@ grammar Syntax {
 	#| - Normal whitespace and newlines (`\s` and `\n`)
 	#| - All parenthesis (`(`, `)`, `{`, `}`, `[`, and `]`) and the colon `:`.
 	#| - Comments, which start with a `#` and go until end of line.
-	token ws { [ <[():\s\n]> | '#' \N* \n? ]* }
+	token ws { [ <[():\s\n]> | '#' <-[\x[0A]]>* \x[0A]? ]* }
 
 	#| A helper token used to discard trailing uppercase letters in keyword functions.
 	token kw-rest { <[A..Z]>* }

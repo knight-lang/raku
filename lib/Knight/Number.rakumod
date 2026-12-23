@@ -14,8 +14,9 @@ method gist(--> Str) {
 	$.Str;
 }
 
+#| Converts self to a list by enumerating all the digits
 method List(--> List) {
-	List.new: |$!value
+	$!value.Str.comb».&{ ::?CLASS.new: .Int }
 }
 
 #| Converts `$rhs` to an `Int`, then adds it to `self`, returning a new Number.

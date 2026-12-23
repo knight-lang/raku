@@ -8,8 +8,13 @@ unit class Knight::String does Knight::Idempotent[Str, * cmp *, * eq *];
 #|
 #| An empty string, or a string that doesn't begin with digits, is zero.
 method Int(--> Int) is pure {
-	$!value ~~ /^ \s* <[+-]>? \d* /;
-	+$<>
+	$!value ~~ /^ \s* (<[+-]>?) (\d*) /;
+	+($1//"") * ($0 eq '-' ?? -1 !! 1)
+}
+
+#| Converts `self` to a list by splitting on every character.
+method List(--> List) is pure {
+	$!value.comb».&({ ::?CLASS.new($_) })
 }
 
 #| Concatenates `$rhs` to `self`, returning a new String.
@@ -32,5 +37,15 @@ method ascii(--> Knight::Value) {
 
 #| Gets an internal representation of the class; used in debugging.
 method gist(--> Str) {
-	'"' ~ $!value.subst('[\\"]', '\\' ~ *) ~ '"'
+	'"' ~ $!value.subst(/<["\\]>/, '\\' ~ *, :g) ~ '"'
+}
+
+method get($start, $length) {
+	::?CLASS.new: $!value.substr($start, $length)
+}
+
+method set($start, $length, $repl) {
+	my $tostr = $!value.clone;
+	$tostr.substr-rw($start, $length) = $repl.Str;
+	::?CLASS.new: $tostr
 }

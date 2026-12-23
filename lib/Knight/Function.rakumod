@@ -19,7 +19,7 @@ has $!name is built;
 has #`(Callable) &!func is built;
 
 #| The arguments to pass to the function.
-has #`(Array[Knight::Value]) @!args is built;
+has #`(List[Knight::Value]) @!args is built;
 
 my %FUNCS;
 
@@ -28,7 +28,13 @@ sub register(Str $name where *.chars == 1, &func) is export {
 }
 
 #| Prompts for a string from stdin.
-register 'P', { Knight::String.new: get };
+register 'P', sub {
+	# don't chomp so we can do it ourselves
+	INIT { $*IN.chomp = False}
+
+	my $line = $*IN.get or return Knight::Null.new;
+	Knight::String.new: $line.chomp
+};
 
 #| Gets a random number.
 register 'R', { Knight::Number.new: (^0xffff_ffff).pick };
@@ -52,7 +58,7 @@ register 'Q', &exit;
 register '!', { Knight::Boolean.new: .not };
 
 #| Gets the amount of characters for the given argument.
-register 'L', { Knight::Number.new: .Str.chars; };
+register 'L', { Knight::Number.new: .List.elems; };
 
 #| Runs a value, dumps the result to stdout, then returns the same result.
 register 'D', {
@@ -64,6 +70,8 @@ register 'D', {
 
 register '~', { Knight::Number.new: -.Int };
 register ',', { Knight::List.new: .run };
+register '[', { .List[0] };
+register ']', { $^a.run.get(1, ∞) };
 
 #| Prints the given value out, returning the original value.
 #|
@@ -79,7 +87,7 @@ register 'O', {
 		say $to-output;
 	}
 
-	$result;
+	Knight::Null.new;
 };
 
 #| Performs `chr` on numbers and `ord` on strings.
@@ -104,10 +112,10 @@ register '%', { $^a.run.mod: $^b.run };
 register '^', { $^a.run.pow: $^b.run };
 
 #| Checks to see if the first operand is less than the first.
-register '<', { Knight::Boolean.new: $^a.run.lth: $^b.run };
+register '<', { Knight::Boolean.new: $^a.run.cmp($^b.run) === Less };
 
 #| Checks to see if the first operand is greater than the first.
-register '>', { Knight::Boolean.new: $^a.run.gth: $^b.run };
+register '>', { Knight::Boolean.new: $^a.run.cmp($^b.run) === More };
 
 #| Checks to see if the operands are equivalent.
 register '?', { Knight::Boolean.new: $^a.run.eql: $^b.run };
@@ -124,15 +132,10 @@ register '=', { $^a.assign: $^b };
 #| Runs the first argument, followed by the second.
 register ';', { $^a.run; $^b.run; };
 
-#| Runs the second argument while the first evaluates to true.
-#|
-#| Returns the last return value of the body, or `Knight::Null` if the body was never run.
+#| Runs the second argument while the first evaluates to true, and returns `Null`.
 register 'W', {
-	my $ret = Knight::Null.new;
-
-	$ret = $^b.run while $^a;
-
-	$ret;
+	$^b.run while $^a;
+	Knight::Null.new
 };
 
 #| Runs the second argument if the first is truthy. If it's falsey, the third argument is run instead.
@@ -142,18 +145,14 @@ register 'I', { $^a ?? $^b.run !! $^c.run };
 #|
 #| The substring starts at the second argument, and has the length of the third.
 register 'G', {
-	Knight::String.new: $^a.Str.substr($^b.Int, $^c.Int)
+	$^a.run.get: $^b.Int, $^c.Int
 };
 
 #| Returns a new string with the substring replaced.
 #|
 #| The substring starts at the second argument, has the length of the third, and is replaced by the fourth.
 register 'S', {
-	my $tostr = $^a.Str.clone;
-
-	$tostr.substr-rw($^b.Int, $^c.Int) = $^d.Str;
-
-	Knight::String.new: $tostr
+	$^a.run.set: $^b.Int, $^c.Int, $^d.run
 };
 
 #| Creates a new function with the given name and arguments.
