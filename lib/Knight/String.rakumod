@@ -8,8 +8,8 @@ unit class Knight::String does Knight::Idempotent[Str, * cmp *, * eq *];
 #|
 #| An empty string, or a string that doesn't begin with digits, is zero.
 method Int(--> Int) is pure {
-	$!value ~~ /^ \s* (<[+-]>?) (\d*) /;
-	+($1//"") * ($0 eq '-' ?? -1 !! 1)
+	$!value ~~ /^ \s* <[+-]>? \d* /;
+	$<>.Int
 }
 
 #| Converts `self` to a list by splitting on every character.
